@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>LOGISTIC TRAVEL REPORT</title>
+  <meta name="RMR2026" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
+
+  <style>
+    :root{
+      --bg0:#eaf2ff; --bg1:#f7fbff;
+      --cardA:#ffffff; --cardB:#f3f8ff;
+      --ink:#0b1220; --muted:#5a6a85;
+      --brand900:#002b6f; --brand700:#0b4aa8; --brand600:#1f6fb2;
+      --stroke:rgba(0,43,111,.18);
+      --shadow: 12px 12px 24px rgba(7, 25, 64, .14), -12px -12px 24px rgba(255,255,255,.80);
+      --shadowSoft: 10px 10px 18px rgba(7, 25, 64, .10), -10px -10px 18px rgba(255,255,255,.85);
+      --inset: inset 10px 10px 18px rgba(7, 25, 64, .10), inset -10px -10px 18px rgba(255,255,255,.90);
+      --radius: 16px;
+      --focus: 0 0 0 4px rgba(31, 111, 178, .18);
+      --tableOdd: rgba(227,240,255,.45);
+      --tableHover: rgba(31,111,178,.10);
+      --stickyColBg: linear-gradient(145deg, #ffffff, #f3f8ff);
+    }
+
+    [data-theme="dark"]{
+      --bg0:#06162f; --bg1:#081b3a;
+      --cardA:#0a2347; --cardB:#081d3e;
+      --ink:#e8f0ff; --muted:#b3c3e2;
+      --brand900:#4da3ff; --brand700:#2b7bd6; --brand600:#1f6fb2;
+      --stroke:rgba(255,255,255,.10);
+      --shadow: 14px 14px 30px rgba(0,0,0,.55), -12px -12px 26px rgba(255,255,255,.05);
+      --shadowSoft: 12px 12px 24px rgba(0,0,0,.40), -10px -10px 20px rgba(255,255,255,.04);
+      --inset: inset 12px 12px 24px rgba(0,0,0,.40), inset -10px -10px 20px rgba(255,255,255,.03);
+      --tableOdd: rgba(77,163,255,.08);
+      --tableHover: rgba(77,163,255,.14);
+      --stickyColBg: linear-gradient(145deg, #0a2347, #081d3e);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(1100px 520px at 10% -10%, rgba(31,111,178,.20), transparent 60%),
+        radial-gradient(900px 460px at 90% 0%, rgba(0,43,111,.18), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+    }
+
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: linear-gradient(90deg, rgba(0,43,111,.92), rgba(11,74,168,.92));
+      border-bottom: 1px solid rgba(255,255,255,.18);
+      color:#fff;
+    }
+    [data-theme="dark"] header{background: linear-gradient(90deg, rgba(3,20,44,.94), rgba(8,33,70,.94)); border-bottom:1px solid rgba(255,255,255,.10)}
+
+    .topbar{max-width:1280px;margin:0 auto;padding:14px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+      background: linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.08));
+      border:1px solid rgba(255,255,255,.22);
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+    }
+    .brand h1{margin:0;font-size:16px;line-height:1.2}
+    .brand p{margin:0;font-size:12px;opacity:.85}
+    .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .pill{padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:12px;display:flex;gap:8px;align-items:center}
+
+    .switch{width:44px;height:26px;border-radius:999px;position:relative;cursor:pointer;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.22)}
+    .switch span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:999px;background:#fff;transition:transform .2s ease}
+    [data-theme="dark"] .switch{background:rgba(77,163,255,.20);border:1px solid rgba(255,255,255,.18)}
+    [data-theme="dark"] .switch span{transform:translateX(18px);background:#e8f0ff}
+
+    main{max-width:1280px;margin:0 auto;padding:18px}
+
+    .card{background: linear-gradient(145deg, var(--cardA), var(--cardB));border:1px solid var(--stroke);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+    .card.flat{box-shadow:var(--shadowSoft)}
+
+    .titleRow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .titleRow h3{margin:0;font-size:14px;letter-spacing:.2px}
+    .hint{margin:6px 0 0;color:var(--muted);font-size:12px}
+
+    .controls{display:grid;grid-template-columns: 1.2fr 1fr auto;gap:12px;align-items:end;margin-top:14px}
+    @media (max-width: 980px){.controls{grid-template-columns:1fr}}
+
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 8px;font-weight:800}
+    input[type=file], select, input[type=text]{width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--stroke);
+      background: linear-gradient(145deg, var(--cardA), var(--cardB)); box-shadow: var(--inset); color:var(--ink); outline:none}
+
+    input[type=file]{cursor:pointer}
+    input[type=file]::-webkit-file-upload-button{border:0;padding:10px 12px;border-radius:12px;margin-right:12px;
+      background: linear-gradient(145deg, rgba(31,111,178,.18), rgba(0,43,111,.12)); color:var(--ink); font-weight:900; cursor:pointer}
+
+    .btn{padding:12px 16px;border-radius:14px;border:1px solid var(--stroke);background: linear-gradient(145deg, var(--cardA), var(--cardB));
+      box-shadow:var(--shadowSoft);cursor:pointer;font-weight:900;display:inline-flex;gap:10px;align-items:center;justify-content:center;white-space:nowrap;transition: transform .05s ease, box-shadow .2s ease}
+    .btn:hover{transform:translateY(-1px)}
+    .btn:active{transform:translateY(0);box-shadow:var(--inset)}
+    .btn:focus{outline:none;box-shadow:var(--shadowSoft), var(--focus)}
+    .btn.primary{border:none;color:#fff;background: linear-gradient(145deg, var(--brand700), color-mix(in srgb, var(--brand700) 50%, #000));box-shadow:0 14px 26px rgba(0,43,111,.30)}
+    [data-theme="dark"] .btn.primary{box-shadow:0 14px 30px rgba(0,0,0,.45)}
+    .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+    .sheetPanel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    @media (max-width:980px){.sheetPanel{grid-template-columns:1fr}}
+
+    .sheetBox{border:1px solid var(--stroke);border-radius:var(--radius);box-shadow:var(--inset);padding:12px;background: linear-gradient(145deg, var(--cardA), var(--cardB))}
+    .sheetBox h4{margin:0 0 10px;font-size:12px;letter-spacing:.3px;color:var(--muted)}
+    .sheetList{display:grid;gap:8px;max-height:220px;overflow:auto;padding-right:6px}
+    .chk{display:flex;gap:10px;align-items:center}
+    .chk input{width:18px;height:18px}
+
+    .summaryBox{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+    @media (max-width:980px){.summaryBox{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:520px){.summaryBox{grid-template-columns:1fr}}
+
+    .summaryItem{background: linear-gradient(145deg, var(--cardA), color-mix(in srgb, var(--brand600) 10%, var(--cardB)));
+      border:1px solid color-mix(in srgb, var(--stroke) 85%, transparent);border-radius:var(--radius);padding:14px 12px;box-shadow:var(--shadowSoft);text-align:left}
+    .summaryItem .k{color:var(--muted);font-weight:900;font-size:11px;letter-spacing:.6px}
+    .summaryItem .v{display:block;margin-top:8px;font-size:16px;font-weight:1000}
+
+    .tableWrap{max-height:65vh;overflow:auto;border-radius:var(--radius);
+      border:1px solid color-mix(in srgb, var(--stroke) 85%, transparent);
+      background: linear-gradient(145deg, var(--cardA), var(--cardB));box-shadow:var(--inset)}
+
+    table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:12px;table-layout:fixed}
+    th,td{padding:10px 10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      border-bottom:1px solid color-mix(in srgb, var(--stroke) 70%, transparent)}
+    thead th{position:sticky;top:0;z-index:5;background: linear-gradient(145deg, var(--brand600), color-mix(in srgb, var(--brand600) 25%, #000));color:#fff;font-weight:900}
+    tbody tr:nth-child(even){background:var(--tableOdd)}
+    tbody tr:hover{background:var(--tableHover)}
+
+    .sticky-col{position:sticky;left:0;z-index:4;background:var(--stickyColBg)}
+    thead .sticky-col{z-index:7;background: linear-gradient(145deg, var(--brand600), color-mix(in srgb, var(--brand600) 25%, #000))}
+
+    th{position:sticky}
+    th .resizer{position:absolute;right:-2px;top:0;height:100%;width:8px;cursor:col-resize;user-select:none;touch-action:none}
+    th .resizer::after{content:"";position:absolute;right:3px;top:20%;height:60%;width:2px;border-radius:2px;background:rgba(255,255,255,.55);opacity:.6}
+
+    .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+
+    /* Loading overlay */
+    .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,18,40,.45);
+      backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:999}
+    .overlay.show{display:flex}
+    .loader{width:min(520px, calc(100vw - 40px));background: linear-gradient(145deg, var(--cardA), var(--cardB));
+      border:1px solid var(--stroke);border-radius:18px;box-shadow:var(--shadow);padding:16px}
+    .loaderTop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .spinner{width:20px;height:20px;border-radius:999px;border:3px solid color-mix(in srgb, var(--muted) 35%, transparent);
+      border-top-color: var(--brand900);animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .bar{height:10px;border-radius:999px;background: color-mix(in srgb, var(--stroke) 50%, transparent);overflow:hidden;margin-top:12px}
+    .bar>div{height:100%;width:0%;background: linear-gradient(90deg, var(--brand700), var(--brand900));border-radius:999px;transition: width .2s ease}
+
+    .muted{color:var(--muted)}
+    .count{font-size:12px;color:var(--muted)}
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 12.2L9.2 17.4L20 6.6" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Logistic Travel Report Report</h1>
+          <p>Dark mode • Search • Resize • Multi-mall export (Overall Summary + Mall Details)</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="pill">Upload Excel • Select Sheets • Load • Export</div>
+        <div class="pill" title="Dark mode">
+          <span aria-hidden="true">🌙</span>
+          <div class="switch" id="themeToggle" role="switch" aria-checked="false" tabindex="0"><span></span></div>
+          <b>Dark</b>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="titleRow">
+        <div>
+          <h3>Data Source</h3>
+          <div class="hint">Select multiple sheets (malls) to include in <b>Overall Summary</b> and <b>Mall Details</b> export.</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="selectAllBtn" disabled>✅ Select All</button>
+          <button class="btn" id="selectNoneBtn" disabled>🧹 Clear</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div>
+          <label for="fileInput">Excel file</label>
+          <input type="file" id="fileInput" accept=".xlsx,.xls" />
+        </div>
+        <div>
+          <label for="viewMall">View (Monthly/Details)</label>
+          <select id="viewMall" disabled>
+            <option value="__ALL__">All Selected Malls</option>
+          </select>
+        </div>
+        <button id="loadBtn" class="btn primary" disabled>📥 LOAD DATA</button>
+      </div>
+
+      <div class="sheetPanel">
+        <div class="sheetBox">
+          <h4>Sheets / Malls to include</h4>
+          <div class="sheetList" id="sheetList"></div>
+          <div class="hint" style="margin-top:10px">Tip: Sheet name will be used as <b>MALL</b>.</div>
+        </div>
+        <div class="sheetBox">
+          <h4>Options</h4>
+          <div class="chk"><input type="checkbox" id="freezeFirstCol" checked> <b>Freeze first column (MALL)</b></div>
+          <div class="chk" style="margin-top:10px"><input type="checkbox" id="autoSelectAll" checked> <b>Auto-select all sheets</b></div>
+          <div class="chk" style="margin-top:10px"><input type="checkbox" id="includePerMall" checked> <b>Export per-mall DETAILS_ sheets</b></div>
+          <div class="hint" style="margin-top:10px">Resize columns: drag the small handle at the right edge of table headers.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card flat">
+      <div class="summaryBox">
+        <div class="summaryItem"><div class="k">DATE RANGE</div><span class="v" id="sDate">—</span></div>
+        <div class="summaryItem"><div class="k">TOTAL NET VALUE</div><span class="v" id="sNet">—</span></div>
+        <div class="summaryItem"><div class="k">TOTAL QTY</div><span class="v" id="sQty">—</span></div>
+        <div class="summaryItem"><div class="k">TOTAL LOGS</div><span class="v" id="sLogs">—</span></div>
+        <div class="summaryItem"><div class="k">TRAVEL DATES</div><span class="v" id="sDates">—</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="titleRow">
+        <div>
+          <h3>Monthly Summary (Travel Date Based)</h3>
+          <div class="hint">All malls or per mall via View dropdown.</div>
+        </div>
+        <div class="count" id="monthlyMeta">—</div>
+      </div>
+
+      <div class="tableWrap" style="margin-top:12px">
+        <table id="monthlyTable">
+          <thead>
+            <tr>
+              <th>MONTH</th>
+              <th>TRAVEL DATES</th>
+              <th>TOTAL LOGS</th>
+              <th>TOTAL QTY</th>
+              <th>TOTAL NET VALUE</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="titleRow">
+        <div>
+          <h3>Export</h3>
+          <div class="hint">Creates <b>OVERALL_SUMMARY</b> (all malls) + <b>MALL_DETAILS</b> (segregated per mall with subtotal per travel date).</div>
+        </div>
+        <button id="exportExcel" class="btn primary" disabled>📤 EXPORT EXCEL</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="titleRow">
+        <div>
+          <h3>Details</h3>
+          <div class="hint">Search any column; view by mall or all malls.</div>
+        </div>
+        <div class="count" id="detailCount">—</div>
+      </div>
+
+      <div class="toolbar">
+        <div style="min-width:260px;flex:1">
+          <input type="text" id="searchInput" placeholder="Search any column (PO, vendor, item, travel date...)" disabled />
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="clearSearch" disabled>✖ Clear</button>
+          <button class="btn" id="resetWidths" disabled>↔ Reset widths</button>
+        </div>
+      </div>
+
+      <div class="tableWrap" style="margin-top:12px">
+        <table id="dataTable"><thead></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="overlay" id="overlay" aria-live="polite" aria-busy="true">
+    <div class="loader">
+      <div class="loaderTop">
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="spinner" aria-hidden="true"></div>
+          <div>
+            <div style="font-weight:1000" id="loadingTitle">Loading…</div>
+            <small class="muted" id="loadingMsg">Please wait</small>
+          </div>
+        </div>
+        <div class="pill" style="color:var(--ink); background: color-mix(in srgb, var(--cardA) 80%, transparent); border:1px solid var(--stroke)">
+          <span aria-hidden="true">⏳</span>
+          <span id="loadingPct">0%</span>
+        </div>
+      </div>
+      <div class="bar"><div id="loadingBar"></div></div>
+      <div class="hint" style="margin-top:10px">If your file has many rows, loading may take a few seconds.</div>
+    </div>
+  </div>
+
+<script>
+  /* ------------------ Utilities ------------------ */
+  const el = id => document.getElementById(id);
+  const excelToDate = v => new Date((v - 25569) * 86400 * 1000);
+  const parseAnyDate = v => {
+    if (v === null || v === undefined || v === '') return null;
+    if (v instanceof Date) return v;
+    if (typeof v === 'number') return excelToDate(v);
+    const d = new Date(v);
+    return isNaN(d) ? null : d;
+  };
+  const fmt = d => String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + '-' + d.getFullYear();
+  const toNumber = v => isNaN(Number(v)) ? 0 : Number(v);
+  const norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const debounce = (fn, wait=180) => { let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), wait); }; };
+
+  const overlay = {
+    show(title, msg, pct=0){
+      el('loadingTitle').textContent = title || 'Loading…';
+      el('loadingMsg').textContent = msg || 'Please wait';
+      this.set(pct);
+      el('overlay').classList.add('show');
+    },
+    set(pct){
+      const p = Math.max(0, Math.min(100, Number(pct)||0));
+      el('loadingPct').textContent = `${p}%`;
+      el('loadingBar').style.width = `${p}%`;
+    },
+    hide(){ el('overlay').classList.remove('show'); }
+  };
+
+  const sanitizeSheetName = (name) => {
+    const cleaned = String(name||'SHEET').replace(/[:\\\/\?\*\[\]]/g,' ').replace(/\s+/g,' ').trim();
+    return (cleaned.substring(0,31) || 'SHEET');
+  };
+
+  /* ------------------ Theme ------------------ */
+  function applyTheme(mode){
+    document.documentElement.setAttribute('data-theme', mode);
+    el('themeToggle').setAttribute('aria-checked', String(mode==='dark'));
+    localStorage.setItem('smoc_theme', mode);
+  }
+  applyTheme(localStorage.getItem('smoc_theme') || 'light');
+  el('themeToggle').addEventListener('click', ()=> applyTheme(document.documentElement.getAttribute('data-theme')==='dark' ? 'light' : 'dark'));
+  el('themeToggle').addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); el('themeToggle').click(); } });
+
+  /* ------------------ State ------------------ */
+  let workbook = null;
+  let allHeaders = []; // union headers across selected sheets
+  let baseHeaders = [];
+  let rowsAll = [];    // rows with __sheet
+  let rowsView = [];
+  let rowsFiltered = [];
+  let colWidths = [];
+
+  /* ------------------ Sheet list UI ------------------ */
+  function buildSheetList(sheetNames){
+    const host = el('sheetList');
+    host.innerHTML = '';
+    sheetNames.forEach((name, idx) => {
+      const lab = document.createElement('label');
+      lab.className = 'chk';
+      lab.innerHTML = `<input type="checkbox" data-sheet="${name}" id="sh_${idx}"> <span>${name}</span>`;
+      host.appendChild(lab);
+    });
+  }
+  function getSelectedSheets(){
+    return [...document.querySelectorAll('#sheetList input[type=checkbox]')]
+      .filter(x=>x.checked)
+      .map(x=>x.getAttribute('data-sheet'));
+  }
+  function setAllSheets(checked){
+    [...document.querySelectorAll('#sheetList input[type=checkbox]')].forEach(x=>x.checked=checked);
+  }
+  el('selectAllBtn').onclick = ()=>setAllSheets(true);
+  el('selectNoneBtn').onclick = ()=>setAllSheets(false);
+
+  /* ------------------ File load ------------------ */
+  el('fileInput').onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    overlay.show('Reading Excel file…', 'Loading workbook', 10);
+    await new Promise(r=>setTimeout(r, 30));
+
+    const buf = await file.arrayBuffer();
+    workbook = XLSX.read(buf, { type:'array' });
+
+    overlay.set(40);
+    buildSheetList(workbook.SheetNames);
+    if (el('autoSelectAll').checked) setAllSheets(true);
+
+    const view = el('viewMall');
+    view.innerHTML = `<option value="__ALL__">All Selected Malls</option>` + workbook.SheetNames.map(n=>`<option value="${n}">${n}</option>`).join('');
+    view.disabled = false;
+
+    el('selectAllBtn').disabled = false;
+    el('selectNoneBtn').disabled = false;
+    el('loadBtn').disabled = false;
+
+    overlay.set(100);
+    await new Promise(r=>setTimeout(r, 120));
+    overlay.hide();
+  };
+
+  /* ------------------ Load data (multi-sheet) ------------------ */
+  el('loadBtn').onclick = async () => {
+    if (!workbook) return;
+    const selected = getSelectedSheets();
+    if (!selected.length){ alert('Select at least one sheet/mall.'); return; }
+
+    overlay.show('Loading sheets…', `Processing ${selected.length} sheet(s)`, 5);
+    await new Promise(r=>setTimeout(r, 40));
+
+    rowsAll = []; allHeaders = []; baseHeaders = [];
+
+    for (let i=0; i<selected.length; i++){
+      const name = selected[i];
+      overlay.set(Math.round(5 + (i/selected.length)*55));
+      el('loadingMsg').textContent = `Reading: ${name}`;
+
+      const sh = workbook.Sheets[name];
+      const aoa = XLSX.utils.sheet_to_json(sh, { header:1, defval:'' });
+      if (!aoa || !aoa.length) continue;
+
+      const headers = aoa[0].map(h=>String(h||'').trim());
+      if (!baseHeaders.length) baseHeaders = headers;
+      headers.forEach(h=>{ if(h && !allHeaders.includes(h)) allHeaders.push(h); });
+
+      aoa.slice(1).forEach(r => {
+        if (r.every(v=>String(v??'').trim()==='')) return;
+        const o = { __sheet: name };
+        headers.forEach((h, idx) => {
+          const v = r[idx];
+          if (norm(h).includes('posting') || norm(h).includes('travel')){
+            const d = parseAnyDate(v);
+            o[h] = d ? fmt(d) : '';
+          } else {
+            o[h] = v;
+          }
+        });
+        rowsAll.push(o);
+      });
+    }
+
+    const extras = allHeaders.filter(h=>!baseHeaders.includes(h));
+    allHeaders = baseHeaders.concat(extras);
+
+    overlay.set(75);
+    el('loadingMsg').textContent = 'Preparing tables…';
+
+    el('exportExcel').disabled = false;
+    el('searchInput').disabled = false;
+    el('clearSearch').disabled = false;
+    el('resetWidths').disabled = false;
+
+    applyMallView();
+
+    overlay.set(100);
+    await new Promise(r=>setTimeout(r, 120));
+    overlay.hide();
+  };
+
+  /* ------------------ View filter ------------------ */
+  el('viewMall').addEventListener('change', applyMallView);
+  function applyMallView(){
+    const v = el('viewMall').value;
+    rowsView = (v==='__ALL__') ? [...rowsAll] : rowsAll.filter(r=>r.__sheet===v);
+    filterAndRender();
+    updateSummary(rowsView);
+    updateMonthly(rowsView);
+  }
+
+  /* ------------------ Search ------------------ */
+  const filterAndRender = debounce(()=>{
+    const q = String(el('searchInput').value||'').trim().toLowerCase();
+    rowsFiltered = !q ? [...rowsView] : rowsView.filter(r => {
+      let s = (r.__sheet||'') + ' ';
+      for (const h of allHeaders) s += String(r[h]??'') + ' ';
+      return s.toLowerCase().includes(q);
+    });
+    renderDetails(rowsFiltered);
+    el('detailCount').textContent = `${rowsFiltered.length.toLocaleString()} shown • ${rowsView.length.toLocaleString()} in view • ${rowsAll.length.toLocaleString()} loaded`;
+  }, 180);
+  el('searchInput').addEventListener('input', filterAndRender);
+  el('clearSearch').onclick = ()=>{ el('searchInput').value=''; filterAndRender(); };
+
+  /* ------------------ Summary + Monthly ------------------ */
+  function updateSummary(rows){
+    const t = allHeaders.find(h=>norm(h).includes('travel'));
+    const n = allHeaders.find(h=>norm(h).includes('net'));
+    const q = allHeaders.find(h=>norm(h).includes('qty'));
+
+    let net=0, qty=0, logs=0;
+    const ds = new Set();
+    let min=null, max=null;
+
+    rows.forEach(r=>{
+      const d = parseAnyDate(r[t]);
+      if (!d) return;
+      logs++; ds.add(fmt(d));
+      if (n) net += toNumber(r[n]);
+      if (q) qty += toNumber(r[q]);
+      if (!min || d<min) min=d;
+      if (!max || d>max) max=d;
+    });
+
+    el('sNet').textContent = net.toLocaleString(undefined,{minimumFractionDigits:2});
+    el('sQty').textContent = qty.toLocaleString();
+    el('sLogs').textContent = logs.toLocaleString();
+    el('sDates').textContent = ds.size.toLocaleString();
+    el('sDate').textContent = min ? `${fmt(min)} to ${fmt(max)}` : '—';
+  }
+
+  function updateMonthly(rows){
+    const t = allHeaders.find(h=>norm(h).includes('travel'));
+    const n = allHeaders.find(h=>norm(h).includes('net'));
+    const q = allHeaders.find(h=>norm(h).includes('qty'));
+
+    const map = {};
+    let totalLogs=0, totalQty=0, totalNet=0;
+
+    rows.forEach(r=>{
+      const d = parseAnyDate(r[t]);
+      if (!d) return;
+      const k = String(d.getMonth()+1).padStart(2,'0') + '-' + d.getFullYear();
+      if (!map[k]) map[k] = { dates:new Set(), logs:0, qty:0, net:0 };
+      map[k].dates.add(fmt(d));
+      map[k].logs++;
+      if (q) map[k].qty += toNumber(r[q]);
+      if (n) map[k].net += toNumber(r[n]);
+      totalLogs++;
+      if (q) totalQty += toNumber(r[q]);
+      if (n) totalNet += toNumber(r[n]);
+    });
+
+    const tb = document.querySelector('#monthlyTable tbody');
+    tb.innerHTML = '';
+    const keys = Object.keys(map).sort();
+    keys.forEach(k=>{
+      const m = map[k];
+      tb.innerHTML += `<tr><td><b>${k}</b></td><td>${m.dates.size}</td><td>${m.logs}</td><td>${m.qty.toLocaleString()}</td><td>${m.net.toLocaleString(undefined,{minimumFractionDigits:2})}</td></tr>`;
+    });
+    if (keys.length){
+      tb.innerHTML += `<tr><td><b>— TOTAL —</b></td><td></td><td><b>${totalLogs.toLocaleString()}</b></td><td><b>${totalQty.toLocaleString()}</b></td><td><b>${totalNet.toLocaleString(undefined,{minimumFractionDigits:2})}</b></td></tr>`;
+    }
+
+    const v = el('viewMall').value;
+    el('monthlyMeta').textContent = (v==='__ALL__') ? `All malls • ${keys.length} month(s)` : `${v} • ${keys.length} month(s)`;
+  }
+
+  /* ------------------ Details table render + resize + freeze ------------------ */
+  const DEFAULT_W = 160, MALL_W = 220;
+  function detailHeaders(){ return ['MALL'].concat(allHeaders); }
+  function initWidths(){ colWidths = detailHeaders().map((h,i)=> i===0 ? MALL_W : DEFAULT_W); }
+
+  function applyColgroup(){
+    const table = el('dataTable');
+    let cg = table.querySelector('colgroup');
+    if (cg) cg.remove();
+    cg = document.createElement('colgroup');
+    colWidths.forEach(w=>{ const c=document.createElement('col'); c.style.width = w+'px'; cg.appendChild(c); });
+    table.insertBefore(cg, table.firstChild);
+  }
+
+  function applyFreeze(){
+    const freeze = el('freezeFirstCol').checked;
+    const table = el('dataTable');
+    table.querySelectorAll('.sticky-col').forEach(x=>x.classList.remove('sticky-col'));
+    if (!freeze) return;
+    const th0 = table.tHead?.rows?.[0]?.cells?.[0];
+    if (th0) th0.classList.add('sticky-col');
+    [...table.tBodies[0].rows].forEach(r=> r.cells[0]?.classList.add('sticky-col'));
+    // left offset = 0 for first col
+    if (th0) th0.style.left='0px';
+    [...table.tBodies[0].rows].forEach(r=> { if(r.cells[0]) r.cells[0].style.left='0px'; });
+  }
+  el('freezeFirstCol').addEventListener('change', applyFreeze);
+
+  function renderDetails(rows){
+    if (!allHeaders.length){
+      el('dataTable').tHead.innerHTML = '';
+      el('dataTable').tBodies[0].innerHTML = '';
+      return;
+    }
+
+    if (!colWidths || colWidths.length !== detailHeaders().length) initWidths();
+
+    const headers = detailHeaders();
+    const tr = document.createElement('tr');
+    headers.forEach((h, idx)=>{
+      const th = document.createElement('th');
+      th.textContent = String(h).toUpperCase();
+      th.style.width = colWidths[idx]+'px';
+      th.style.minWidth = colWidths[idx]+'px';
+      th.style.maxWidth = colWidths[idx]+'px';
+      th.dataset.col = idx;
+
+      const rz = document.createElement('div');
+      rz.className = 'resizer';
+      rz.dataset.col = idx;
+      th.appendChild(rz);
+      tr.appendChild(th);
+    });
+
+    el('dataTable').tHead.innerHTML='';
+    el('dataTable').tHead.appendChild(tr);
+
+    let html='';
+    for (const r of rows){
+      html += '<tr>';
+      html += `<td>${r.__sheet ?? ''}</td>`;
+      for (const h of allHeaders){ html += `<td>${r[h] ?? ''}</td>`; }
+      html += '</tr>';
+    }
+    el('dataTable').tBodies[0].innerHTML = html;
+
+    applyColgroup();
+    applyFreeze();
+    attachResizers();
+  }
+
+  // Column resizing
+  let resizing = null;
+  function attachResizers(){
+    const head = el('dataTable').tHead;
+    if (!head || !head.rows.length) return;
+    head.querySelectorAll('.resizer').forEach(rz=>{
+      rz.onmousedown = startResize;
+      rz.ontouchstart = startResize;
+    });
+  }
+  function startResize(e){
+    e.preventDefault();
+    const col = Number(e.currentTarget.dataset.col);
+    const th = el('dataTable').tHead.rows[0].cells[col];
+    const startX = e.touches ? e.touches[0].clientX : e.clientX;
+    const startW = th.getBoundingClientRect().width;
+    resizing = { col, startX, startW };
+    document.addEventListener('mousemove', onResize);
+    document.addEventListener('mouseup', endResize);
+    document.addEventListener('touchmove', onResize, { passive:false });
+    document.addEventListener('touchend', endResize);
+  }
+  function onResize(e){
+    if (!resizing) return;
+    if (e.cancelable) e.preventDefault();
+    const x = e.touches ? e.touches[0].clientX : e.clientX;
+    const newW = Math.max(90, Math.round(resizing.startW + (x - resizing.startX)));
+    colWidths[resizing.col] = newW;
+    const th = el('dataTable').tHead.rows[0].cells[resizing.col];
+    th.style.width = newW+'px'; th.style.minWidth = newW+'px'; th.style.maxWidth = newW+'px';
+    applyColgroup();
+    applyFreeze();
+  }
+  function endResize(){
+    resizing=null;
+    document.removeEventListener('mousemove', onResize);
+    document.removeEventListener('mouseup', endResize);
+    document.removeEventListener('touchmove', onResize);
+    document.removeEventListener('touchend', endResize);
+  }
+  el('resetWidths').onclick = ()=>{ initWidths(); renderDetails(rowsFiltered.length?rowsFiltered:rowsView); };
+
+  /* ------------------ EXPORT: OVERALL_SUMMARY + MALL_DETAILS ------------------ */
+  function blankRow(n){ return Array(n).fill(''); }
+
+  function styleSummarySheet(ws){
+    const headerStyle = {
+      font: { bold:true, color:{ rgb:'FFFFFF' } },
+      alignment: { horizontal:'center', vertical:'center' },
+      fill: { fgColor:{ rgb:'1F6FB2' } },
+      border: { top:{style:'medium'}, bottom:{style:'medium'}, left:{style:'medium'}, right:{style:'medium'} }
+    };
+    const ref = ws['!ref'];
+    if (!ref) return;
+    const rng = XLSX.utils.decode_range(ref);
+    for (let C=rng.s.c; C<=rng.e.c; C++){
+      const a = XLSX.utils.encode_cell({r:0,c:C});
+      if (ws[a]) ws[a].s = headerStyle;
+    }
+    ws['!freeze'] = { ySplit: 1 };
+  }
+
+  function styleDetailsSheet(ws, headerRowIndex, qtyCol, netCol){
+    const ref = ws['!ref'];
+    if (!ref) return;
+    const rng = XLSX.utils.decode_range(ref);
+
+    for (let R=rng.s.r; R<=rng.e.r; R++){
+      for (let C=rng.s.c; C<=rng.e.c; C++){
+        const a = XLSX.utils.encode_cell({r:R,c:C});
+        const cell = ws[a];
+        if (!cell) continue;
+
+        const isHeader = (R === headerRowIndex);
+        const isTotal = typeof cell.v==='string' && (cell.v.includes('SUB TOTAL') || cell.v==='GRAND TOTAL' || cell.v==='MALL GRAND TOTAL' || cell.v==='OVERALL GRAND TOTAL');
+        const isGroup = typeof cell.v==='string' && (cell.v.startsWith('MALL:') || cell.v.startsWith('TRAVEL DATE:'));
+
+        cell.s = cell.s || {};
+        cell.s.border = { top:{style:'thin'}, bottom:{style:'thin'}, left:{style:'thin'}, right:{style:'thin'} };
+        cell.s.alignment = { horizontal: (typeof cell.v==='number') ? 'right' : 'center', vertical:'center' };
+
+        if (isHeader){
+          cell.s.font = { bold:true, color:{ rgb:'FFFFFF' } };
+          cell.s.fill = { fgColor:{ rgb:'1F6FB2' } };
+          cell.s.border = { top:{style:'medium'}, bottom:{style:'medium'}, left:{style:'medium'}, right:{style:'medium'} };
+          cell.s.alignment = { horizontal:'center', vertical:'center' };
+        }
+
+        if (isGroup){
+          cell.s.font = { bold:true };
+          cell.s.fill = { fgColor:{ rgb:'D9EAFB' } };
+          cell.s.alignment = { horizontal:'left', vertical:'center' };
+        }
+
+        if (isTotal){
+          cell.s.font = { bold:true };
+          cell.s.border.top = { style:'medium' };
+          cell.s.border.bottom = { style:'medium' };
+          cell.s.alignment = { horizontal: (typeof cell.v==='number') ? 'right' : 'left', vertical:'center' };
+          // slightly stronger fill for grand totals
+          if (typeof cell.v==='string' && (cell.v==='MALL GRAND TOTAL' || cell.v==='OVERALL GRAND TOTAL')){
+            cell.s.fill = { fgColor:{ rgb:'BBD7F7' } };
+          }
+        }
+
+        if (typeof cell.v==='number'){
+          if (C===qtyCol){ cell.t='n'; cell.z='#,##0'; }
+          if (C===netCol){ cell.t='n'; cell.z='#,##0.00'; }
+        }
+      }
+    }
+
+    ws['!freeze'] = { ySplit: headerRowIndex+1 };
+  }
+
+  function autoWidths(ws){
+    const ref = ws['!ref'];
+    if (!ref) return;
+    const rng = XLSX.utils.decode_range(ref);
+    const widths = [];
+    for (let C=rng.s.c; C<=rng.e.c; C++){
+      let maxLen = 10;
+      for (let R=rng.s.r; R<=rng.e.r; R++){
+        const a = XLSX.utils.encode_cell({r:R,c:C});
+        const cell = ws[a];
+        if (!cell) continue;
+        maxLen = Math.max(maxLen, String(cell.v ?? '').length);
+      }
+      widths.push({ wch: Math.min(60, maxLen+2) });
+    }
+    ws['!cols'] = widths;
+  }
+
+  function computeMonthlyMap(rows){
+    const t = allHeaders.find(h=>norm(h).includes('travel'));
+    const n = allHeaders.find(h=>norm(h).includes('net'));
+    const q = allHeaders.find(h=>norm(h).includes('qty'));
+
+    const map = {};
+    let gLogs=0, gQty=0, gNet=0;
+
+    rows.forEach(r=>{
+      const d = parseAnyDate(r[t]);
+      if (!d) return;
+      const k = `${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
+      if (!map[k]) map[k] = { dates:new Set(), logs:0, qty:0, net:0 };
+      map[k].dates.add(fmt(d));
+      map[k].logs++;
+      map[k].qty += Number(r[q]) || 0;
+      map[k].net += Number(r[n]) || 0;
+      gLogs++; gQty += Number(r[q])||0; gNet += Number(r[n])||0;
+    });
+
+    return { map, gLogs, gQty, gNet, t, q, n };
+  }
+
+  el('exportExcel').onclick = async () => {
+    if (!rowsAll.length) return;
+
+    const selected = getSelectedSheets();
+    const selectedSet = new Set(selected);
+    const rowsSelected = rowsAll.filter(r => selectedSet.has(r.__sheet));
+
+    overlay.show('Exporting…', 'Creating OVERALL_SUMMARY + MALL_DETAILS', 10);
+    await new Promise(r=>setTimeout(r, 40));
+
+    const wb = XLSX.utils.book_new();
+
+    // 1) OVERALL_SUMMARY (All malls monthly summary)
+    const { map, gLogs, gQty, gNet } = computeMonthlyMap(rowsSelected);
+    const aoaSum = [];
+    aoaSum.push(['MONTH','TRAVEL DATES','TOTAL LOGS','TOTAL QTY','TOTAL NET VALUE']);
+    Object.keys(map).sort().forEach(k=>{
+      const m = map[k];
+      aoaSum.push([k, m.dates.size, m.logs, m.qty, Number(m.net.toFixed(2))]);
+    });
+    aoaSum.push([]);
+    aoaSum.push(['GRAND TOTAL','', gLogs, gQty, Number(gNet.toFixed(2))]);
+
+    const wsOverall = XLSX.utils.aoa_to_sheet(aoaSum);
+    styleSummarySheet(wsOverall);
+    autoWidths(wsOverall);
+    XLSX.utils.book_append_sheet(wb, wsOverall, 'OVERALL_SUMMARY');
+
+    overlay.set(35);
+
+    // 2) MALL_DETAILS (Bold + bordered + subtotal per travel date, segregated per mall)
+    const headers = ['MALL'].concat(allHeaders);
+    const travelHeader = allHeaders.find(h=>norm(h).includes('travel'));
+    const qtyHeader = allHeaders.find(h=>norm(h).includes('qty'));
+    const netHeader = allHeaders.find(h=>norm(h).includes('net'));
+
+    const byMall = {};
+    rowsSelected.forEach(r=>{
+      const mall = r.__sheet || 'UNKNOWN';
+      if (!byMall[mall]) byMall[mall] = [];
+      byMall[mall].push(r);
+    });
+
+    const aoaDet = [];
+    aoaDet.push(['SMOC GR103 – MALL DETAILS (SEGREGATED)']);
+    aoaDet.push([`Generated: ${new Date().toLocaleString()}`]);
+    aoaDet.push([]);
+    aoaDet.push(headers);
+
+    let overallQty=0, overallNet=0;
+
+    Object.keys(byMall).sort().forEach(mallName=>{
+      const mallRows = byMall[mallName];
+      aoaDet.push([]);
+      aoaDet.push([`MALL: ${mallName}`]);
+
+      // group by travel date
+      const groups = {};
+      mallRows.forEach(r=>{
+        const d = String(r[travelHeader] ?? '').trim();
+        if (!d) return;
+        if (!groups[d]) groups[d] = [];
+        groups[d].push(r);
+      });
+
+      let mallQty=0, mallNet=0;
+
+      Object.keys(groups).sort().forEach(date=>{
+        aoaDet.push([`TRAVEL DATE: ${date}`]);
+        let subQty=0, subNet=0;
+
+        groups[date].forEach(r=>{
+          aoaDet.push([r.__sheet].concat(allHeaders.map(h=>r[h] ?? '')));
+          subQty += Number(r[qtyHeader]) || 0;
+          subNet += Number(r[netHeader]) || 0;
+        });
+
+        mallQty += subQty; mallNet += subNet;
+        overallQty += subQty; overallNet += subNet;
+
+        const subRow = blankRow(headers.length);
+        subRow[0] = `SUB TOTAL (${date})`;
+        if (qtyHeader) subRow[headers.indexOf(qtyHeader)+1] = subQty;
+        if (netHeader) subRow[headers.indexOf(netHeader)+1] = subNet;
+        aoaDet.push(subRow);
+      });
+
+      const mallRow = blankRow(headers.length);
+      mallRow[0] = 'MALL GRAND TOTAL';
+      if (qtyHeader) mallRow[headers.indexOf(qtyHeader)+1] = mallQty;
+      if (netHeader) mallRow[headers.indexOf(netHeader)+1] = mallNet;
+      aoaDet.push(mallRow);
+    });
+
+    aoaDet.push([]);
+    const allRow = blankRow(headers.length);
+    allRow[0] = 'OVERALL GRAND TOTAL';
+    if (qtyHeader) allRow[headers.indexOf(qtyHeader)+1] = overallQty;
+    if (netHeader) allRow[headers.indexOf(netHeader)+1] = overallNet;
+    aoaDet.push(allRow);
+
+    const wsMallDetails = XLSX.utils.aoa_to_sheet(aoaDet);
+    autoWidths(wsMallDetails);
+    styleDetailsSheet(wsMallDetails, 3, headers.indexOf(qtyHeader), headers.indexOf(netHeader));
+    XLSX.utils.book_append_sheet(wb, wsMallDetails, 'MALL_DETAILS');
+
+    overlay.set(70);
+
+    // 3) OPTIONAL: per-mall DETAILS_<mall> (same format) if checkbox is on
+    if (el('includePerMall').checked){
+      const malls = Object.keys(byMall).sort();
+      malls.forEach((mallName, idx)=>{
+        overlay.set(70 + Math.round((idx/malls.length)*25));
+        el('loadingMsg').textContent = `Building DETAILS_${mallName}`;
+
+        const mallRows = byMall[mallName];
+        const aoa = [];
+        aoa.push([`MALL: ${mallName}`]);
+        aoa.push([`Generated: ${new Date().toLocaleString()}`]);
+        aoa.push([]);
+        aoa.push(allHeaders);
+
+        const groups = {};
+        mallRows.forEach(r=>{
+          const d = String(r[travelHeader] ?? '').trim();
+          if (!d) return;
+          if (!groups[d]) groups[d] = [];
+          groups[d].push(r);
+        });
+
+        let gQty=0, gNet=0;
+        Object.keys(groups).sort().forEach(date=>{
+          aoa.push([]);
+          aoa.push([`TRAVEL DATE: ${date}`]);
+          let subQty=0, subNet=0;
+          groups[date].forEach(r=>{
+            aoa.push(allHeaders.map(h=>r[h] ?? ''));
+            subQty += Number(r[qtyHeader]) || 0;
+            subNet += Number(r[netHeader]) || 0;
+          });
+          gQty += subQty; gNet += subNet;
+          const subRow = blankRow(allHeaders.length);
+          subRow[0] = `SUB TOTAL (${date})`;
+          if (qtyHeader) subRow[allHeaders.indexOf(qtyHeader)] = subQty;
+          if (netHeader) subRow[allHeaders.indexOf(netHeader)] = subNet;
+          aoa.push(subRow);
+        });
+        aoa.push([]);
+        const gr = blankRow(allHeaders.length);
+        gr[0] = 'GRAND TOTAL';
+        if (qtyHeader) gr[allHeaders.indexOf(qtyHeader)] = gQty;
+        if (netHeader) gr[allHeaders.indexOf(netHeader)] = gNet;
+        aoa.push(gr);
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        autoWidths(ws);
+        styleDetailsSheet(ws, 3, allHeaders.indexOf(qtyHeader), allHeaders.indexOf(netHeader));
+        XLSX.utils.book_append_sheet(wb, ws, sanitizeSheetName('DETAILS_' + mallName));
+      });
+    }
+
+    overlay.set(100);
+    XLSX.writeFile(wb, 'LOGISTIC _TRAVEL_REPORT_OVERALL_AND_MALL_DETAILS.xlsx');
+    setTimeout(()=>overlay.hide(), 300);
+  };
+
+  // initial texts
+  el('detailCount').textContent = 'No data loaded yet.';
+
+</script>
+</body>
+</html>
